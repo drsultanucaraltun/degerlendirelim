@@ -332,6 +332,14 @@ button.shp:disabled{cursor:default}
 .tleft .run{font-size:calc(23px*var(--fz,1));padding:6px 0;line-height:1.35}
 .tleft .pout .runs{padding:4px 22px 8px}
 .tleft .steps li{font-size:calc(24px*var(--fz,1))}
+/* Kontrol Et tüm seçimler yapılınca belirir; sonraki durum düğmesi seçimden sonra belirir */
+#check.bekle{visibility:hidden}
+#check{animation:none}
+#check.belir{animation:belir .35s ease-out}
+@keyframes belir{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.vtab.yeni{animation:sekmeNabiz 1.1s ease-in-out 2}
+@keyframes sekmeNabiz{0%,100%{box-shadow:0 3px 8px rgba(28,43,69,.08)}50%{box-shadow:0 0 0 6px rgba(224,169,46,.55)}}
+
 /* modal açıklama satırı */
 .mcard p.none + p.none + .btn{margin-top:22px}
 .mcard p.fb{margin:-14px 0 34px;padding-top:20px;border-top:1px solid #E2E5EC;font-size:calc(28px*var(--fz,1));font-weight:600;color:var(--accent);line-height:1.4;text-align:left}
@@ -893,6 +901,7 @@ T.durum={
       b.addEventListener('click',function(){ show(k); });
       b.addEventListener('keydown',function(ev){ var n=null; if(ev.key==='ArrowRight') n=(k+1)%list.length; if(ev.key==='ArrowLeft') n=(k-1+list.length)%list.length;
         if(n!=null){ ev.preventDefault(); show(n); tabs[n].focus(); } });
+      if(e.it && k>0) b.hidden=true;
       tl.appendChild(b); tabs.push(b);
       var pn=mk('div','dpanel'); pn.setAttribute('role','tabpanel'); pn.setAttribute('aria-labelledby',b.id);
       var vb=mk('div','vbody');
@@ -922,11 +931,15 @@ T.durum={
       tabs.forEach(function(b,j){ b.setAttribute('aria-selected',j===k?'true':'false'); b.tabIndex=(j===k)?0:-1; });
       panels.forEach(function(p,j){ p.hidden=(j!==k); });
     }
-    function marks(){ panels.forEach(function(p,j){ var g=$('.dsecg',p); tabs[j].classList.toggle('dolu',!!(g&&$('.dsec[aria-checked="true"]',g))); }); }
+    function cevapli(j){ var g=$('.dsecg',panels[j]); return !!(g&&$('.dsec[aria-checked="true"]',g)); }
+    function marks(){ var n=SC.items.length;
+      panels.forEach(function(p,j){ if(j<n) tabs[j].classList.toggle('dolu',cevapli(j)); });
+      for(var j=1;j<n;j++){ var acik=cevapli(j-1); if(acik && tabs[j].hidden){ tabs[j].hidden=false; tabs[j].classList.add('yeni'); (function(b){ setTimeout(function(){ b.classList.remove('yeni'); },2400); })(tabs[j]); announce((j+1)+'. durum düğmesi ekranda.'); }
+        else if(!acik && !tabs[j].hidden){ tabs[j].hidden=true; } } }
     T.durum.show=show; T.durum.marks=marks; show(0);
     stage.appendChild(wrap);
   },
-  filled:function(){ var bos=-1; $$('.dsecg').forEach(function(g,i){ if(bos<0 && !$('.dsec[aria-checked="true"]',g)) bos=i; }); if(bos>=0 && T.durum.show) T.durum.show(bos); return bos<0; },
+  filled:function(){ return $$('.dsecg').every(function(g){ return !!$('.dsec[aria-checked="true"]',g); }); },
   correct:function(){ return $$('.dsecg').every(function(g){ var b=$('.dsec[aria-checked="true"]',g); return b && b.dataset.v===g.dataset.ans; }); },
   reset:function(){ $$('.dsec').forEach(function(b){ b.setAttribute('aria-checked','false'); b.classList.remove('reveal'); }); if(T.durum.marks) T.durum.marks(); if(T.durum.show) T.durum.show(0); },
   reveal:function(){ $$('.dsecg').forEach(function(g){ $$('.dsec',g).forEach(function(b){ var on=b.dataset.v===g.dataset.ans; b.setAttribute('aria-checked',on?'true':'false'); b.classList.toggle('reveal',on); }); });
@@ -1117,7 +1130,7 @@ function loadScene(i){
   $('#scTitle').textContent=SC.title; $('#pno').textContent=String(i+1);
   $('#instr').textContent=SC.instr;
   renderDots();
-  check.classList.toggle('hide',done);
+  check.classList.toggle('hide',done); check.classList.toggle('bekle',!done); check.classList.remove('belir');
   nextBtn.setAttribute('aria-disabled',done?'false':'true'); nextBtn.classList.toggle('on',done);
   nextBtn.setAttribute('aria-label',(done&&i===CFG.scenes.length-1)?'Bitir':'İleri');
   backBtn.classList.toggle('hide',i===0);
@@ -1128,6 +1141,15 @@ function loadScene(i){
   announce((i+1)+'. etkinlik: '+SC.title);
 }
 check.addEventListener('click',onCheck);
+/* Kontrol Et yalnızca bütün seçimler yapılınca görünür */
+function kontrolGuncelle(){
+  if(!SC||done) return; var t=T[SC.type], ok=false; try{ ok=!!t.filled(); }catch(e){ ok=true; }
+  var gizliydi=check.classList.contains('bekle'); check.classList.toggle('bekle',!ok);
+  if(gizliydi&&ok){ check.classList.remove('belir'); void check.offsetWidth; check.classList.add('belir'); announce('Kontrol Et düğmesi ekranda.'); }
+}
+var kgRaf=0; function kgSoon(){ if(kgRaf) return; kgRaf=requestAnimationFrame(function(){ kgRaf=0; kontrolGuncelle(); }); }
+new MutationObserver(kgSoon).observe(stage,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-checked','hidden']});
+['click','pointerup','keyup'].forEach(function(ev){ document.addEventListener(ev,function(){ setTimeout(kgSoon,0); },true); });
 nextBtn.addEventListener('click',function(){
   if(!done) return;
   saveScene();

@@ -302,7 +302,7 @@ button.shp:disabled{cursor:default}
 /* kartlar tek tek gelir */
 .tek .deste{flex:none;display:grid;grid-template-columns:300px minmax(0,1fr) 300px;align-items:center;column-gap:20px;min-height:96px;padding:8px 20px;margin-bottom:4px;border:2px dashed #C9D2DF;border-radius:16px;background:#F7F9FC}
 .tek .deste.bos{border-color:transparent;background:transparent}
-.tek .kalan{grid-column:1;justify-self:start;align-self:start;margin-top:calc(40px - .68em);line-height:1.36;text-align:left;font-size:calc(24px*var(--fz,1));font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tek .kalan{grid-column:1;justify-self:start;align-self:start;margin-top:calc(40px - .68em);line-height:1.36;text-align:left;font-size:calc(32px*var(--fz,1));font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tek .pool{grid-column:2;min-height:0;justify-content:center}
 .tek .pool > .card:not(:first-child){display:none}
 .tek .pool > .card{max-width:820px;font-size:calc(30px*var(--fz,1));min-height:70px}
@@ -858,14 +858,15 @@ T.classify={
       box.appendChild(h); box.appendChild(drop); boxes.appendChild(box);
     });
     if(SC.tekTek){ var dk=mk('div','deste'); var kl=mk('div','kalan'); kl.setAttribute('aria-live','polite'); dk.appendChild(kl); dk.appendChild(pool); host.appendChild(dk);
-      var say=function(){ var n=pool.querySelectorAll('.card').length; kl.textContent=n?('Kalan kart: '+n):'Tüm kartlar yerleştirildi.'; dk.classList.toggle('bos',!n); };
+      var say=function(){ var n=pool.querySelectorAll('.card').length; kl.textContent=dk.dataset.cevap?'Doğru cevaplar':(n?('Kalan kart: '+n):'Tüm kartlar yerleştirildi.'); dk.classList.toggle('bos',!n); };
       new MutationObserver(say).observe(pool,{childList:true}); say(); }
     else host.appendChild(pool);
     host.appendChild(boxes);
   }); },
   filled:function(){ return $('#pool').querySelectorAll('.card').length===0; },
   correct:function(){ return $$('.cdrop').every(function(d){ return $$('.card',d).every(function(it){ return it.dataset.box===d.dataset.box; }); }); },
-  reveal:function(){ SC.items.forEach(function(x){ var it=$('.card[data-id="'+x.id+'"]'), d=$('.cdrop[data-box="'+x.box+'"]'); if(it&&d){ d.appendChild(it); it.classList.add('reveal'); } }); }
+  reveal:function(){ var dk=$('.deste'); if(dk){ dk.dataset.cevap='1'; var kl=$('.kalan',dk); if(kl) kl.textContent='Doğru cevaplar'; }
+    SC.items.forEach(function(x){ var it=$('.card[data-id="'+x.id+'"]'), d=$('.cdrop[data-box="'+x.box+'"]'); if(it&&d){ d.appendChild(it); it.classList.add('reveal'); } }); }
 };
 
 /* ---- fill: metindeki boşluklara kelime sürükleme ---- */

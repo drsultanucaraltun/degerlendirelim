@@ -934,7 +934,7 @@ T.durum={
       if(e.it){
         vb.appendChild(buildFlowView(e.it.flow));
         var sd=mk('div','dside');
-        var cd=mk('div','dcard'); cd.appendChild(mk('span','dno',e.tab)); cd.appendChild(mk('div','dt',e.it.label));
+        var cd=mk('div','dcard'); cd.hidden=true; cd.appendChild(mk('span','dno',e.tab)); cd.appendChild(mk('div','dt',e.it.label));
         if(e.it.exp){ var cx=mk('span','cx',e.it.exp); cx.hidden=true; cd.appendChild(cx); }
         if(e.it.algoritma){ var dr=mk('div','drow'); var pa=poutEl('Algoritma'); var ola=mk('ol','steps'); e.it.algoritma.forEach(function(st){ ola.appendChild(mk('li',null,st)); }); pa.appendChild(ola); dr.appendChild(pa); dr.appendChild(cd); sd.appendChild(dr); }
         else sd.appendChild(cd);
@@ -975,8 +975,9 @@ T.durum={
     $$('.dsec',g).forEach(function(x){ x.disabled=true; if(x===bt){ x.setAttribute('aria-checked','true'); x.classList.add(dogru?'dogru':'yanlis'); } else if(x.dataset.v===g.dataset.ans){ x.classList.add('reveal'); } });
     if(!dogru){ bt.classList.add('sars'); }
     f.hidden=false; f.className='anlik '+(dogru?'ok':'bad'); f.textContent=dogru?'Doğru!':'Yanlış! Doğru cevap: '+dogruAd+'.';
-    if(cx) cx.hidden=false;
-    play(dogru?'ok':'no'); announce(f.textContent+(cx?' '+cx.textContent:''));
+    var dc=$('.dcard',p); if(dc) dc.hidden=false; if(cx) cx.hidden=false;
+    var dtx=$('.dcard .dt',p);
+    play(dogru?'ok':'no'); announce(f.textContent+(dtx?' '+dtx.textContent:'')+(cx?' '+cx.textContent:''));
     T.durum.marks();
     var gs=$$('.dsecg'), sc=SC, sonraki=-1;
     for(var i=1;i<=gs.length;i++){ var j=(k+i)%gs.length; if(!gs[j].dataset.bitti){ sonraki=j; break; } }

@@ -510,7 +510,7 @@ function findAPI(w){ var n=0; while(w && n<12){ try{ if(w.API) return w.API; }ca
 try{ API=findAPI(window) || (window.opener?findAPI(window.opener):null); }catch(e){ API=null; }
 function scormInit(){ if(!API) return; try{ scormOn=(String(API.LMSInitialize(''))==='true');
   if(scormOn){ var st=API.LMSGetValue('cmi.core.lesson_status');
-    if(st==='not attempted'||st===''){ API.LMSSetValue('cmi.core.lesson_status','incomplete'); API.LMSCommit(''); } } }catch(e){} }
+    if(st!=='completed'&&st!=='passed'){ API.LMSSetValue('cmi.core.lesson_status','completed'); API.LMSCommit(''); } } }catch(e){} }
 function scormComplete(){ if(!scormOn) return; try{ API.LMSSetValue('cmi.core.lesson_status','completed'); API.LMSCommit(''); }catch(e){} }
 function scormFinish(){ if(!scormOn||finished) return; finished=true; try{ API.LMSFinish(''); }catch(e){} }
 window.addEventListener('pagehide',scormFinish); window.addEventListener('beforeunload',scormFinish);

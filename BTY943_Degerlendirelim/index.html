@@ -204,6 +204,8 @@ button.shp:disabled{cursor:default}
 .tinp.sars{animation:sars .45s ease-in-out}
 .btn.tkontrol{flex:none;height:66px;padding:0 26px;font-size:calc(26px*var(--fz,1))}
 .btn.tkontrol[hidden]{display:none}
+.anlik .tkapat{float:right;margin:-4px 0 4px 12px;width:54px;height:54px;border-radius:50%;border:3px solid #44526B;background:#fff;color:#1C2B45;font:inherit;font-size:36px;font-weight:700;line-height:1;padding:0 0 4px;cursor:pointer}
+.anlik .tkapat:focus-visible{outline:3px solid var(--mavi);outline-offset:2px}
 /* ==== 9.4.2 eklemeleri ==== */
 .cbox.m{border-color:var(--mavi);background:#EDF3FB} .cbox.m h3{color:var(--mavi)}
 .cboxes.n3{gap:32px}
@@ -1125,7 +1127,7 @@ T.tespit={
     f.hidden=false;
     if(!v){ f.className='anlik bad'; f.textContent=SC.yaz.bos||'Lütfen, cevabınızı yazınız!'; announce(f.textContent); try{ inp.focus(); }catch(e){} return; }
     var dogru=SC.yaz.cevaplar.indexOf(v)>-1;
-    function bitir(){ g.dataset.bitti='1'; inp.readOnly=true; inp.tabIndex=-1; kb.hidden=true; if(c1) c1.hidden=false; var sc=SC; setTimeout(function(){ if(SC===sc && t.adim===1){ t.ilerle(); kgSoon(); } }, dogru?1800:2800); }
+    function bitir(){ g.dataset.bitti='1'; inp.readOnly=true; inp.tabIndex=-1; kb.hidden=true; if(c1) c1.hidden=false; var kp=mk('button','tkapat','×'); kp.type='button'; kp.setAttribute('aria-label','Dönütü kapatınız ve devam ediniz'); kp.title='Kapat'; kp.addEventListener('click',function(){ if(t.adim===1){ t.ilerle(); kgSoon(); } }); f.insertBefore(kp,f.firstChild); }
     if(dogru){ inp.classList.add('dogru'); f.className='anlik ok'; f.textContent=SC.okMetin1||'Doğru!'; play('ok'); announce(f.textContent+(c1?' '+c1.textContent:'')); bitir(); return; }
     lives--; renderDots(); play('no'); inp.classList.remove('sars'); void inp.offsetWidth; inp.classList.add('sars');
     if(lives>0){ f.className='anlik bad'; f.textContent='Yanlış! Lütfen, yeniden deneyiniz.'; inp.value=''; try{ inp.focus(); }catch(e){} announce(f.textContent+' Kalan hak: '+lives); return; }
